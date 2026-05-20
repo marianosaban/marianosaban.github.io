@@ -1,0 +1,382 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Mariano Saban — Editor de Video</title>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;700;900&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --ink:    #111;
+      --paper:  #f2ede2;
+      --teal:   #20a0a0;
+      --cream:  #e0e0c0;
+      --green:  #408060;
+      --blue:   #2080a0;
+      --muted:  #a0a080;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      background: var(--ink);
+      color: var(--cream);
+      font-family: 'Space Grotesk', sans-serif;
+      line-height: 1.5;
+    }
+
+    /* ── NAV ── */
+    nav {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+      background: var(--ink);
+      border-bottom: 2.5px solid var(--teal);
+      padding: 0.7rem 2rem;
+      display: flex; justify-content: space-between; align-items: center;
+    }
+    .nav-logo { color: var(--teal); font-size: 0.85rem; font-weight: 900; letter-spacing: 0.15em; text-transform: uppercase; }
+    nav ul { list-style: none; display: flex; gap: 2rem; }
+    nav a { color: rgba(224,224,192,0.4); text-decoration: none; font-size: 0.7rem; letter-spacing: 0.12em; text-transform: uppercase; transition: color 0.2s; }
+    nav a:hover { color: var(--teal); }
+
+    /* ── HERO ── */
+    #hero {
+      min-height: 100vh;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      border-bottom: 2.5px solid var(--teal);
+      padding-top: 48px;
+    }
+    .hero-text {
+      padding: 4rem 3rem;
+      display: flex; flex-direction: column; justify-content: center;
+      border-right: 2.5px solid var(--teal);
+    }
+    .hero-tag {
+      background: var(--teal); color: var(--ink);
+      font-size: 0.62rem; font-weight: 900; letter-spacing: 0.2em; text-transform: uppercase;
+      padding: 0.2rem 0.7rem; display: inline-block; margin-bottom: 1.5rem; width: fit-content;
+    }
+    .hero-name {
+      font-size: clamp(3.5rem, 7vw, 6rem);
+      font-weight: 900; line-height: 0.88;
+      letter-spacing: -0.03em; color: var(--cream);
+      margin-bottom: 1.5rem;
+    }
+    .hero-rule { width: 3rem; height: 3px; background: var(--teal); margin-bottom: 1.2rem; }
+    .hero-sub { color: var(--muted); font-size: 0.95rem; line-height: 1.7; max-width: 380px; margin-bottom: 2rem; }
+    .hero-btn {
+      background: var(--ink); color: var(--teal);
+      border: 2.5px solid var(--teal);
+      font-size: 0.65rem; font-weight: 700; letter-spacing: 0.15em; text-transform: uppercase;
+      padding: 0.6rem 1.5rem; display: inline-block; text-decoration: none;
+      width: fit-content; transition: background 0.15s, color 0.15s;
+    }
+    .hero-btn:hover { background: var(--teal); color: var(--ink); }
+    .hero-photo {
+      position: relative; overflow: hidden;
+    }
+    .hero-photo img {
+      width: 100%; height: 100%; object-fit: cover; object-position: center top;
+      display: block;
+    }
+    .hero-photo-label {
+      position: absolute; bottom: 0; left: 0; right: 0;
+      background: var(--teal); color: var(--ink);
+      font-size: 0.55rem; font-weight: 700; letter-spacing: 0.18em; text-transform: uppercase;
+      padding: 0.25rem 1rem; font-family: 'Space Mono', monospace;
+    }
+
+    /* ── TRABAJOS ── */
+    #trabajos { border-bottom: 2.5px solid var(--teal); }
+    .section-header {
+      display: flex; justify-content: space-between; align-items: baseline;
+      padding: 1.2rem 2rem;
+      border-bottom: 2.5px solid var(--teal);
+    }
+    .section-header-label { color: var(--teal); font-size: 0.62rem; font-weight: 700; letter-spacing: 0.2em; text-transform: uppercase; font-family: 'Space Mono', monospace; }
+    .section-header-count { color: var(--muted); font-size: 0.6rem; font-family: 'Space Mono', monospace; }
+
+    .works-list {}
+    .work-row {
+      display: grid;
+      grid-template-columns: 2.5rem 1fr auto auto;
+      gap: 1.5rem;
+      align-items: center;
+      padding: 0.9rem 2rem;
+      border-bottom: 1px solid rgba(32,160,160,0.15);
+      cursor: pointer;
+      transition: background 0.15s;
+    }
+    .work-row:hover { background: rgba(32,160,160,0.07); }
+    .work-row:hover .work-play { color: var(--teal); }
+    .work-num { color: var(--teal); font-size: 0.62rem; font-family: 'Space Mono', monospace; font-weight: 700; opacity: 0.7; }
+    .work-title { font-size: 0.95rem; font-weight: 700; color: var(--cream); margin-bottom: 0.15rem; }
+    .work-desc { font-size: 0.65rem; color: var(--muted); line-height: 1.4; }
+    .work-platform {
+      font-size: 0.58rem; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase;
+      padding: 0.15rem 0.5rem;
+      border: 1px solid rgba(32,160,160,0.3); color: var(--teal);
+      border-radius: 2px;
+      white-space: nowrap;
+    }
+    .work-year { color: var(--muted); font-size: 0.62rem; font-family: 'Space Mono', monospace; }
+    .work-play { color: rgba(224,224,192,0.2); font-size: 0.8rem; transition: color 0.15s; }
+
+    /* ── ABOUT ── */
+    #about {
+      display: grid; grid-template-columns: 1fr 1fr;
+      border-bottom: 2.5px solid var(--teal);
+    }
+    .about-text {
+      padding: 4rem 3rem;
+      border-right: 2.5px solid var(--teal);
+    }
+    .about-label { color: var(--teal); font-size: 0.62rem; font-weight: 700; letter-spacing: 0.2em; text-transform: uppercase; font-family: 'Space Mono', monospace; margin-bottom: 1.2rem; }
+    .about-title { font-size: 2.2rem; font-weight: 900; line-height: 1; color: var(--cream); margin-bottom: 1.5rem; letter-spacing: -0.02em; }
+    .about-body p { color: var(--muted); font-size: 0.9rem; line-height: 1.8; margin-bottom: 1rem; }
+    .skills { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 1.5rem; }
+    .skill {
+      font-size: 0.62rem; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase;
+      padding: 0.25rem 0.7rem;
+      border: 1.5px solid rgba(32,160,160,0.3); color: rgba(224,224,192,0.6);
+    }
+    .skill:nth-child(3n+1) { border-color: var(--teal); color: var(--teal); }
+    .skill:nth-child(3n+2) { border-color: var(--green); color: var(--green); }
+    .skill:nth-child(3n)   { border-color: var(--blue); color: var(--blue); }
+
+    .about-stats { padding: 4rem 3rem; display: grid; grid-template-columns: 1fr 1fr; gap: 0; }
+    .stat {
+      padding: 2rem;
+      border-right: 1px solid rgba(32,160,160,0.2);
+      border-bottom: 1px solid rgba(32,160,160,0.2);
+    }
+    .stat:nth-child(2), .stat:nth-child(4) { border-right: none; }
+    .stat:nth-child(3), .stat:nth-child(4) { border-bottom: none; }
+    .stat-n { font-size: 3rem; font-weight: 900; color: var(--teal); line-height: 1; }
+    .stat-l { font-size: 0.65rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.1em; margin-top: 0.4rem; }
+
+    /* ── EDU / DOCENCIA ── */
+    #edu {
+      display: grid; grid-template-columns: 1fr 1fr;
+      border-bottom: 2.5px solid var(--teal);
+    }
+    .edu-col { padding: 3rem 2.5rem; }
+    .edu-col:first-child { border-right: 2.5px solid var(--teal); }
+    .edu-label { color: var(--teal); font-size: 0.62rem; font-weight: 700; letter-spacing: 0.2em; text-transform: uppercase; font-family: 'Space Mono', monospace; margin-bottom: 1.5rem; }
+    .tl-item { padding: 1rem 0; border-bottom: 1px solid rgba(32,160,160,0.15); }
+    .tl-item:last-child { border-bottom: none; }
+    .tl-title { font-size: 0.85rem; font-weight: 700; color: var(--cream); }
+    .tl-org { font-size: 0.75rem; color: var(--muted); margin-top: 0.2rem; }
+    .tl-year { font-size: 0.6rem; color: var(--teal); font-family: 'Space Mono', monospace; margin-top: 0.3rem; }
+
+    /* ── CONTACT ── */
+    #contact {
+      padding: 4rem 2rem;
+      text-align: center;
+      border-bottom: 2.5px solid var(--teal);
+    }
+    .contact-label { color: var(--teal); font-size: 0.62rem; font-weight: 700; letter-spacing: 0.2em; text-transform: uppercase; font-family: 'Space Mono', monospace; margin-bottom: 1rem; }
+    .contact-title { font-size: clamp(2rem, 5vw, 3.5rem); font-weight: 900; color: var(--cream); margin-bottom: 1rem; letter-spacing: -0.02em; }
+    .contact-sub { color: var(--muted); font-size: 0.85rem; margin-bottom: 2rem; }
+    .contact-icons { display: flex; gap: 1.5rem; justify-content: center; flex-wrap: wrap; }
+    .contact-icon-btn {
+      display: flex; flex-direction: column; align-items: center; gap: 0.4rem;
+      background: none; border: 2.5px solid rgba(32,160,160,0.3); color: var(--cream);
+      padding: 1rem 1.5rem; cursor: pointer; font-family: 'Space Grotesk', sans-serif;
+      transition: border-color 0.2s, color 0.2s; text-decoration: none;
+    }
+    .contact-icon-btn:hover { border-color: var(--teal); color: var(--teal); }
+    .contact-icon { font-size: 1.4rem; }
+    .contact-icon-label { font-size: 0.58rem; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; }
+    .contact-reveal {
+      display: none; margin-top: 0.3rem;
+      font-size: 0.65rem; color: var(--teal); font-family: 'Space Mono', monospace;
+    }
+    .contact-icon-btn.revealed .contact-reveal { display: block; }
+    .contact-icon-btn.revealed { border-color: var(--teal); }
+
+    /* ── LIGHTBOX ── */
+    #lightbox {
+      display: none; position: fixed; inset: 0; z-index: 999;
+      background: rgba(0,0,0,0.93);
+      align-items: center; justify-content: center;
+    }
+    #lightbox.open { display: flex; }
+    #lightbox-inner { position: relative; width: min(880px, 92vw); aspect-ratio: 16/9; }
+    #lightbox-inner iframe { width: 100%; height: 100%; border: none; }
+    #lightbox-close {
+      position: absolute; top: -2.5rem; right: 0;
+      background: none; border: none; color: var(--teal);
+      font-size: 1.4rem; cursor: pointer; font-family: 'Space Mono', monospace;
+    }
+
+    footer {
+      padding: 1.2rem 2rem;
+      display: flex; justify-content: space-between; align-items: center;
+      border-top: 1px solid rgba(32,160,160,0.2);
+    }
+    footer span { color: var(--muted); font-size: 0.62rem; font-family: 'Space Mono', monospace; }
+
+    @media (max-width: 700px) {
+      #hero, #about, #edu { grid-template-columns: 1fr; }
+      .hero-text { border-right: none; border-bottom: 2.5px solid var(--teal); }
+      nav ul { display: none; }
+      .work-row { grid-template-columns: 2rem 1fr auto; }
+      .work-year { display: none; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <span class="nav-logo">Mariano Saban</span>
+  <ul>
+    <li><a href="#trabajos">Trabajos</a></li>
+    <li><a href="#about">Sobre mí</a></li>
+    <li><a href="#edu">Formación</a></li>
+    <li><a href="#contact">Contacto</a></li>
+  </ul>
+</nav>
+
+<!-- HERO -->
+<section id="hero">
+  <div class="hero-text">
+    <span class="hero-tag">Lead Editor · Cine · TV · Streaming</span>
+    <h1 class="hero-name">CINE<br>TV<br>STREAM</h1>
+    <div class="hero-rule"></div>
+    <p class="hero-sub">"Hace más de dos décadas trabajo en el medio audiovisual. Me interesan los desafíos, especialmente en la búsqueda de lenguajes y formas de narración originales."</p>
+    <a href="#trabajos" class="hero-btn">Ver trabajos →</a>
+  </div>
+  <div class="hero-photo">
+    <img src="prueba.webp" alt="Mariano Saban">
+    <div class="hero-photo-label">EDA · Buenos Aires · Argentina</div>
+  </div>
+</section>
+
+<!-- TRABAJOS -->
+<section id="trabajos">
+  <div class="section-header">
+    <span class="section-header-label">Portafolio</span>
+    <span class="section-header-count">12 proyectos</span>
+  </div>
+  <div class="works-list">
+    <div class="work-row" onclick="openLightbox('s8U-ONzFCEA')"><span class="work-num">01</span><div><p class="work-title">Captura Salvaje</p><p class="work-desc">Serie documental · 8 ep. · Prod. Storylab</p></div><span class="work-platform">Amazon · Flow · Canal 13</span><span class="work-year">2025</span><span class="work-play">▶</span></div>
+    <div class="work-row" onclick="openLightbox('oRlYUeJYLpk')"><span class="work-num">02</span><div><p class="work-title">La Jefa</p><p class="work-desc">Telenovela · 100 ep. · Show Runner: Bernardo Mota Careaga · Prod. NBC Telemundo Underground</p></div><span class="work-platform">Telemundo</span><span class="work-year">2024–25</span><span class="work-play">▶</span></div>
+    <div class="work-row" onclick="openLightbox('aA6nPsjuvKg')"><span class="work-num">03</span><div><p class="work-title">El Dentista</p><p class="work-desc">Serie · 8 ep. · Dir. Adrián Caetano · Prod. Fábula</p></div><span class="work-platform">ViX · Movistar+</span><span class="work-year">2023</span><span class="work-play">▶</span></div>
+    <div class="work-row" onclick="openLightbox('ljPbydoYV2A')"><span class="work-num">04</span><div><p class="work-title">El Encargado II</p><p class="work-desc">Serie · 7 ep. · Show Runner: Mariano Cohn & Gastón Duprat · Prod. Pampa Films</p></div><span class="work-platform">Star+</span><span class="work-year">2023</span><span class="work-play">▶</span></div>
+    <div class="work-row" onclick="openLightbox('OKtHE_dNh9U')"><span class="work-num">05</span><div><p class="work-title">Imprenteros</p><p class="work-desc">Largometraje documental · Dirs. Lorena Vega & Gonzalo Zapico · Prod. Ají Molido · BAFICI 2024</p></div><span class="work-platform">Ají Molido</span><span class="work-year">2023</span><span class="work-play">▶</span></div>
+    <div class="work-row" onclick="openLightbox('gFQk1glIZBM')"><span class="work-num">06</span><div><p class="work-title">Contigo Capitán</p><p class="work-desc">Serie · 6 ep. · Biopic Paolo Guerrero · Show Runner: Silvina Dellochio · Prod. Torneos</p></div><span class="work-platform">Netflix</span><span class="work-year">2021–22</span><span class="work-play">▶</span></div>
+    <div class="work-row" onclick="openLightbox('JZ96V12yWIQ')"><span class="work-num">07</span><div><p class="work-title">Ustedes Deciden</p><p class="work-desc">Largometraje de ficción · Dir. Esteban Rey Cazes · Prod. La Productora</p></div><span class="work-platform">Star+</span><span class="work-year">2021</span><span class="work-play">▶</span></div>
+    <div class="work-row" onclick="openLightbox('VdwcK8mwjDM')"><span class="work-num">08</span><div><p class="work-title">Maradona: Sueño Bendito</p><p class="work-desc">Serie · 10 ep. · Biopic Diego Maradona · Show Runner: Alejandro Aimetta · Prod. BTF Media</p></div><span class="work-platform">Amazon Prime</span><span class="work-year">2019–20</span><span class="work-play">▶</span></div>
+    <div class="work-row" onclick="openLightbox('cJddE9XX2ds')"><span class="work-num">09</span><div><p class="work-title">Apache: La vida de Carlos Tevez</p><p class="work-desc">Serie · 8 ep. · Biopic Carlos Tevez · Dir. Adrián Caetano · Prod. Torneos</p></div><span class="work-platform">Netflix</span><span class="work-year">2018–19</span><span class="work-play">▶</span></div>
+    <div class="work-row" onclick="openLightbox('S0JYslb5EuE')"><span class="work-num">10</span><div><p class="work-title">Cómo Corre Elisa</p><p class="work-desc">Largometraje documental · Elisa Sampietro, maratonista de más de 80 años · Prod. Neto y Machita</p></div><span class="work-platform">Cine.AR</span><span class="work-year">2017–18</span><span class="work-play">▶</span></div>
+    <div class="work-row" onclick="openLightbox('_SGOS2ePCyI')"><span class="work-num">11</span><div><p class="work-title">El Bosque de los Perros</p><p class="work-desc">Largometraje de ficción · Dir. Gonzalo Zapico · Prod. Darwin 70</p></div><span class="work-platform">Darwin 70</span><span class="work-year">2017–18</span><span class="work-play">▶</span></div>
+    <div class="work-row" onclick="openLightbox('RQQ3C0hk-oM')"><span class="work-num">12</span><div><p class="work-title">El Trovador Siempre Vuelve</p><p class="work-desc">Largometraje documental · Dir. Roque Catania · Prod. Alfonsina al Mar Cine · Selección Oficial BAFICI 2015</p></div><span class="work-platform">BAFICI 2015</span><span class="work-year">2015</span><span class="work-play">▶</span></div>
+  </div>
+</section>
+
+<!-- ABOUT -->
+<section id="about">
+  <div class="about-text">
+    <p class="about-label">Sobre mí</p>
+    <h2 class="about-title">Más de dos<br>décadas<br>editando.</h2>
+    <div class="about-body">
+      <p>Hace más de dos décadas trabajo en el medio audiovisual. He colaborado en proyectos de cine, televisión y publicidad, lo que me hace conocer profundamente la estructura y gramática de los medios audiovisuales.</p>
+      <p>Me interesan los desafíos, especialmente en la búsqueda de lenguajes y formas de narración originales que se apropien de las herramientas que nos traen las tecnologías.</p>
+    </div>
+    <div class="skills">
+      <span class="skill">Premiere Pro</span>
+      <span class="skill">After Effects</span>
+      <span class="skill">DaVinci Resolve</span>
+      <span class="skill">Series</span>
+      <span class="skill">Documental</span>
+      <span class="skill">Ficción</span>
+      <span class="skill">Biopic</span>
+      <span class="skill">Streaming</span>
+    </div>
+  </div>
+  <div class="about-stats">
+    <div class="stat"><p class="stat-n">+20</p><p class="stat-l">Años de experiencia</p></div>
+    <div class="stat"><p class="stat-n">+15</p><p class="stat-l">Proyectos editados</p></div>
+    <div class="stat"><p class="stat-n">9</p><p class="stat-l">Plataformas</p></div>
+    <div class="stat"><p class="stat-n">∞</p><p class="stat-l">Horas de timeline</p></div>
+  </div>
+</section>
+
+<!-- FORMACIÓN -->
+<section id="edu">
+  <div class="edu-col">
+    <p class="edu-label">Formación</p>
+    <div class="tl-item"><p class="tl-title">Director de Montaje Cinematográfico</p><p class="tl-org">ENERC — Escuela Nacional de Experimentación y Realización Cinematográfica</p><p class="tl-year">2003–2005</p></div>
+    <div class="tl-item"><p class="tl-title">Lic. en Enseñanza de las Artes Audiovisuales</p><p class="tl-org">UNSAM — Universidad Nacional de San Martín</p><p class="tl-year">2012–2014</p></div>
+    <div class="tl-item"><p class="tl-title">Diplomado Superior en Educación, Imágenes y Medios</p><p class="tl-org">FLACSO</p><p class="tl-year">2014–2015</p></div>
+  </div>
+  <div class="edu-col">
+    <p class="edu-label">Docencia</p>
+    <div class="tl-item"><p class="tl-title">Docente — Postproducción</p><p class="tl-org">UNSO · Tecnicatura en Edición Audiovisual</p><p class="tl-year">2023–2025</p></div>
+    <div class="tl-item"><p class="tl-title">Tallerista — Lenguaje Audiovisual</p><p class="tl-org">GOLOCINE · Escuelas CABA y Provincia de Buenos Aires</p><p class="tl-year">2016–2021</p></div>
+    <div class="tl-item"><p class="tl-title">Instructor — Adobe Premiere Pro CC</p><p class="tl-org">Usina Audiovisual Lumitón · CFP-SICA · Ministerio de Trabajo</p><p class="tl-year">2014–2021</p></div>
+  </div>
+</section>
+
+<!-- CONTACTO -->
+<section id="contact">
+  <p class="contact-label">Contacto</p>
+  <h2 class="contact-title">¿Trabajamos juntos?</h2>
+  <p class="contact-sub">Buenos Aires, Argentina · Disponible para proyectos de cine, TV y streaming.</p>
+  <div class="contact-icons">
+    <button class="contact-icon-btn" onclick="revealContact(this, 'salomonpost@gmail.com')">
+      <span class="contact-icon">✉</span>
+      <span class="contact-icon-label">Email</span>
+      <span class="contact-reveal">salomonpost@gmail.com</span>
+    </button>
+    <button class="contact-icon-btn" onclick="revealContact(this, '+54 9 11 6292-8797')">
+      <span class="contact-icon">☎</span>
+      <span class="contact-icon-label">Teléfono</span>
+      <span class="contact-reveal">+54 9 11 6292-8797</span>
+    </button>
+    <a class="contact-icon-btn" href="https://www.instagram.com/mariano.editor/" target="_blank">
+      <span class="contact-icon">◈</span>
+      <span class="contact-icon-label">Instagram</span>
+    </a>
+  </div>
+</section>
+
+<!-- LIGHTBOX -->
+<div id="lightbox">
+  <div id="lightbox-inner">
+    <button id="lightbox-close" onclick="closeLightbox()">[ × ]</button>
+    <iframe id="lightbox-iframe" allowfullscreen allow="autoplay; encrypted-media"></iframe>
+  </div>
+</div>
+
+<footer>
+  <span>© 2026 Mariano Saban</span>
+  <span>EDA · Buenos Aires · Argentina</span>
+</footer>
+
+<script>
+  function openLightbox(id) {
+    document.getElementById('lightbox-iframe').src = 'https://www.youtube.com/embed/' + id + '?autoplay=1';
+    document.getElementById('lightbox').classList.add('open');
+    document.body.style.overflow = 'hidden';
+  }
+  function closeLightbox() {
+    document.getElementById('lightbox').classList.remove('open');
+    document.getElementById('lightbox-iframe').src = '';
+    document.body.style.overflow = '';
+  }
+  document.getElementById('lightbox').addEventListener('click', function(e) {
+    if (e.target === this) closeLightbox();
+  });
+  document.addEventListener('keydown', function(e) {
+    if (e.key === 'Escape') closeLightbox();
+  });
+  function revealContact(el, info) {
+    el.classList.toggle('revealed');
+    el.querySelector('.contact-reveal').textContent = info;
+  }
+</script>
+</body>
+</html>
